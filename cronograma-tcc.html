@@ -276,12 +276,12 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <div class="wrap">
 
   <header class="top">
-    <span class="eyebrow">Super Dev 9 · prof. Francisco · 06/11/2026 a 17/02/2027</span>
+    <span class="eyebrow">Super Dev 9 · prof. Francisco · 06/11/2026 a 19/02/2027</span>
     <h1>Diário de entregas do TCC</h1>
     <p class="lede">Cada aluno constrói um sistema com front-end em Angular e back-end em Python, e decide o que entrega em cada encontro. Aqui você registra o que planejou, o que entregou e como entregou, encontro por encontro.</p>
     <div class="stack">
       <span class="chip front">TCC 1 · Front-end · 5 encontros</span>
-      <span class="chip back">TCC 2 · Back-end · 12 encontros</span>
+      <span class="chip back">TCC 2 · Back-end · 13 encontros</span>
       <span class="chip">Angular</span>
       <span class="chip">Python</span>
     </div>
@@ -375,7 +375,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <section id="apresentacao">
     <div class="section-head">
       <h2>Apresentação final</h2>
-      <p>Em 15/02 (4h) e 17/02 (2h). Cada aluno tem 15 minutos: 10 de apresentação e 5 de perguntas da turma e do professor.</p>
+      <p>Nos três últimos encontros: 15/02 e 17/02 (4h cada) e 19/02 (2h). Cada aluno tem 15 minutos: 10 de apresentação e 5 de perguntas da turma e do professor.</p>
     </div>
     <div class="pres">
       <div class="panel">
@@ -437,11 +437,12 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     { kind: "aula", mod: "tcc2", n: 9, date: "2027-02-10", note: "Quarta-feira de Cinzas: horário a confirmar." },
     { kind: "aula", mod: "tcc2", n: 10, date: "2027-02-12" },
     { kind: "aula", mod: "tcc2", n: 11, date: "2027-02-15", tag: "Apresentações" },
-    { kind: "aula", mod: "tcc2", n: 12, date: "2027-02-17", tag: "Apresentações · 2h" }
+    { kind: "aula", mod: "tcc2", n: 12, date: "2027-02-17", tag: "Apresentações" },
+    { kind: "aula", mod: "tcc2", n: 13, date: "2027-02-19", tag: "Apresentações · 2h" }
   ];
   var MODS = {
     tcc1: { title: "TCC 1 · Front-end", short: "TCC 1", meta: "5 encontros · 20h · sextas-feiras" },
-    tcc2: { title: "TCC 2 · Back-end", short: "TCC 2", meta: "12 encontros · seg, qua e sex a partir de 20/01" }
+    tcc2: { title: "TCC 2 · Back-end", short: "TCC 2", meta: "13 encontros · 50h · seg, qua e sex a partir de 20/01" }
   };
   var STATUS = { entregue: "Entregue", parcial: "Parcial", nao: "Não entregue" };
 
@@ -530,7 +531,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         '<span class="sub">' + ddmm(FOCUS.d) + " (" + WD[FOCUS.d.getDay()] + ") · " + emDias(n) + "</span>" +
         '<span class="sub">' + (planned(rec(FOCUS.id)) ? "Planejado: " + itemsOf(rec(FOCUS.id)).length + (itemsOf(rec(FOCUS.id)).length === 1 ? " item" : " itens") : "Ainda sem planejamento") + "</span></div>";
     } else {
-      html += '<div class="stat"><span class="eyebrow">Encontros</span><span class="value">Curso encerrado</span><span class="sub">O último encontro foi em 17/02/2027.</span></div>';
+      html += '<div class="stat"><span class="eyebrow">Encontros</span><span class="value">Curso encerrado</span><span class="sub">O último encontro foi em 19/02/2027.</span></div>';
     }
     var past = AULAS.filter(function (e) { return e.d <= TODAY; });
     var done = past.filter(function (e) { return rec(e.id).status; }).length;
@@ -538,7 +539,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       '<span class="sub">encontros já realizados com status marcado</span></div>';
     var pres = daysFrom(parse("2027-02-15"));
     html += '<div class="stat"><span class="eyebrow">Apresentações</span><span class="value">' + (pres > 0 ? pres + " dias" : pres === 0 ? "Hoje" : "Concluídas") + "</span>" +
-      '<span class="sub">15/02 (4h) e 17/02 (2h)</span></div>';
+      '<span class="sub">15/02, 17/02 e 19/02</span></div>';
     document.getElementById("status").innerHTML = html;
   }
 
@@ -1115,22 +1116,31 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   }
 
   /* ---------- Apresentação ---------- */
-  var DIA1 = Math.floor((240 - 20) / 15); // 4h menos 20 min de intervalo
-  var DIA2 = Math.floor(120 / 15);        // 2h
+  // Minutos úteis por dia de apresentação (4h com 20 min de intervalo; 2h sem intervalo) e 15 min por aluno.
+  var PRES_DAYS = [
+    { label: "15/02 · 4h", min: 240 - 20 },
+    { label: "17/02 · 4h", min: 240 - 20 },
+    { label: "19/02 · 2h", min: 120 }
+  ];
+  PRES_DAYS.forEach(function (d) { d.cap = Math.floor(d.min / 15); });
+  var PRES_CAP = PRES_DAYS.reduce(function (a, d) { return a + d.cap; }, 0);
   function renderDays() {
     var input = document.getElementById("turma");
     var n = Math.max(0, Math.floor(Number(input.value) || 0));
-    var d1 = Math.min(n, DIA1), d2 = Math.min(n - d1, DIA2), sobra = n - d1 - d2;
-    document.getElementById("days").innerHTML =
-      '<div class="day"><span class="mono">15/02 · 4h</span><div class="bar"><span style="width:' + (d1 / DIA1 * 100) + '%"></span></div><span class="n">' + d1 + "</span></div>" +
-      '<div class="day"><span class="mono">17/02 · 2h</span><div class="bar"><span style="width:' + (d2 / DIA2 * 100) + '%"></span></div><span class="n">' + d2 + "</span></div>";
+    var left = n, html = "";
+    PRES_DAYS.forEach(function (d) {
+      var k = Math.min(left, d.cap);
+      left -= k;
+      html += '<div class="day"><span class="mono">' + d.label + '</span><div class="bar"><span style="width:' + (k / d.cap * 100) + '%"></span></div><span class="n">' + k + "</span></div>";
+    });
+    document.getElementById("days").innerHTML = html;
     var msg = document.getElementById("calc-msg");
-    if (sobra > 0) {
+    if (left > 0) {
       msg.className = "calc-msg bad";
-      msg.textContent = "Faltam horários para " + sobra + (sobra === 1 ? " aluno" : " alunos") + ". Use parte do encontro de 12/02 ou reduza para 12 minutos por aluno.";
+      msg.textContent = "Faltam horários para " + left + (left === 1 ? " aluno" : " alunos") + ". Reduza para 12 minutos por aluno ou use parte de um encontro anterior.";
     } else {
       msg.className = "calc-msg";
-      msg.textContent = "Cabem até " + (DIA1 + DIA2) + " apresentações de 15 minutos, com 20 minutos de intervalo em 15/02.";
+      msg.textContent = "Cabem até " + PRES_CAP + " apresentações de 15 minutos, com 20 minutos de intervalo nos dias de 4h.";
     }
     store("tcc-turma", input.value);
   }
