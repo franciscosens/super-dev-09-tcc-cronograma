@@ -286,8 +286,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <h1>Diário de entregas do TCC</h1>
     <p class="lede">Cada aluno constrói um sistema com front-end em Angular e back-end em Python, e decide o que entrega em cada encontro. Aqui você registra o que planejou, o que entregou e como entregou, encontro por encontro.</p>
     <div class="stack">
-      <span class="chip front">TCC 1 · Front-end · 4 encontros</span>
-      <span class="chip back">TCC 2 · Back-end · 13 encontros</span>
+      <span class="chip front">TCC 1 · Front-end · 5 encontros</span>
+      <span class="chip back">TCC 2 · Back-end · 12 encontros</span>
       <span class="chip">Angular</span>
       <span class="chip">Python</span>
     </div>
@@ -428,25 +428,26 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     { kind: "aula", mod: "tcc1", n: 3, date: "2026-12-04" },
     { kind: "aula", mod: "tcc1", n: 4, date: "2026-12-11" },
 
-    { kind: "aula", mod: "tcc2", n: 1, date: "2026-12-18", note: "Último encontro antes das férias. Retorno em 20/01." },
+    { kind: "aula", mod: "tcc1", n: 5, date: "2026-12-18", note: "Último encontro antes das férias. Retorno em 20/01." },
+
     { kind: "pausa", mod: "tcc2", date: "2026-12-19", label: "19/12 a 19/01", title: "Férias" },
-    { kind: "aula", mod: "tcc2", n: 2, date: "2027-01-20" },
-    { kind: "aula", mod: "tcc2", n: 3, date: "2027-01-22" },
-    { kind: "aula", mod: "tcc2", n: 4, date: "2027-01-25" },
-    { kind: "aula", mod: "tcc2", n: 5, date: "2027-01-27" },
-    { kind: "aula", mod: "tcc2", n: 6, date: "2027-01-29" },
-    { kind: "aula", mod: "tcc2", n: 7, date: "2027-02-01" },
-    { kind: "aula", mod: "tcc2", n: 8, date: "2027-02-03" },
-    { kind: "aula", mod: "tcc2", n: 9, date: "2027-02-05" },
+    { kind: "aula", mod: "tcc2", n: 1, date: "2027-01-20" },
+    { kind: "aula", mod: "tcc2", n: 2, date: "2027-01-22" },
+    { kind: "aula", mod: "tcc2", n: 3, date: "2027-01-25" },
+    { kind: "aula", mod: "tcc2", n: 4, date: "2027-01-27" },
+    { kind: "aula", mod: "tcc2", n: 5, date: "2027-01-29" },
+    { kind: "aula", mod: "tcc2", n: 6, date: "2027-02-01" },
+    { kind: "aula", mod: "tcc2", n: 7, date: "2027-02-03" },
+    { kind: "aula", mod: "tcc2", n: 8, date: "2027-02-05" },
     { kind: "pausa", mod: "tcc2", date: "2027-02-08", title: "Carnaval" },
-    { kind: "aula", mod: "tcc2", n: 10, date: "2027-02-10", note: "Quarta-feira de Cinzas: horário a confirmar." },
-    { kind: "aula", mod: "tcc2", n: 11, date: "2027-02-12" },
-    { kind: "aula", mod: "tcc2", n: 12, date: "2027-02-15", tag: "Apresentações" },
-    { kind: "aula", mod: "tcc2", n: 13, date: "2027-02-17", tag: "Apresentações · 2h" }
+    { kind: "aula", mod: "tcc2", n: 9, date: "2027-02-10", note: "Quarta-feira de Cinzas: horário a confirmar." },
+    { kind: "aula", mod: "tcc2", n: 10, date: "2027-02-12" },
+    { kind: "aula", mod: "tcc2", n: 11, date: "2027-02-15", tag: "Apresentações" },
+    { kind: "aula", mod: "tcc2", n: 12, date: "2027-02-17", tag: "Apresentações · 2h" }
   ];
   var MODS = {
-    tcc1: { title: "TCC 1 · Front-end", short: "TCC 1", meta: "4 encontros · sextas-feiras" },
-    tcc2: { title: "TCC 2 · Back-end", short: "TCC 2", meta: "13 encontros · seg, qua e sex a partir de 20/01" }
+    tcc1: { title: "TCC 1 · Front-end", short: "TCC 1", meta: "5 encontros · 20h · sextas-feiras" },
+    tcc2: { title: "TCC 2 · Back-end", short: "TCC 2", meta: "12 encontros · seg, qua e sex a partir de 20/01" }
   };
   var STATUS = { entregue: "Entregue", parcial: "Parcial", nao: "Não entregue" };
 
@@ -485,6 +486,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       out.repos = [{ nome: "", url: String(d.repo) }];
     }
     if (!out.repos.length) out.repos = [{ nome: "", url: "" }];
+    if (d.cal !== 2) out.enc = remapCal1(out.enc);
+    out.cal = 2;
     Object.keys(out.enc).forEach(function (k) {
       var r = out.enc[k] && typeof out.enc[k] === "object" ? out.enc[k] : {};
       if (Array.isArray(r.items)) {
@@ -494,6 +497,17 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       }
       delete r.plan;
       out.enc[k] = r;
+    });
+    return out;
+  }
+  // Calendário 1: 18/12 era o encontro 1 do TCC 2. Calendário 2: 18/12 é o encontro 5 do TCC 1 e o TCC 2 começa em 20/01.
+  function remapCal1(enc) {
+    var out = {};
+    Object.keys(enc).forEach(function (k) {
+      var m = k.match(/^tcc2-(\d+)$/);
+      if (!m) { out[k] = enc[k]; return; }
+      var n = Number(m[1]);
+      out[n === 1 ? "tcc1-5" : "tcc2-" + (n - 1)] = enc[k];
     });
     return out;
   }
@@ -817,10 +831,13 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   }
 
   function fromExport(x) {
-    var d = { aluno: x.aluno, sistema: x.sistema, repos: x.repositorios, enc: {} };
+    var d = { aluno: x.aluno, sistema: x.sistema, repos: x.repositorios, enc: {}, cal: 2 };
     (x.encontros || []).forEach(function (e) {
-      var mod = e.modulo === "TCC 2" ? "tcc2" : e.modulo === "TCC 1" ? "tcc1" : null;
-      if (!mod || e.encontro == null) return;
+      // a data identifica o encontro mesmo se a numeração mudou
+      var hit = e.data ? AULAS.find(function (a) { return a.date === e.data; }) : null;
+      var mod = hit ? hit.mod : e.modulo === "TCC 2" ? "tcc2" : e.modulo === "TCC 1" ? "tcc1" : null;
+      var num = hit ? hit.n : e.encontro;
+      if (!mod || num == null) return;
       var r = {};
       if (Array.isArray(e.planejado)) {
         r.items = e.planejado.map(function (p) {
@@ -835,7 +852,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       if (Array.isArray(e.commits) && e.commits.length) r.link = e.commits.join("\n");
       if (e.sistema_concluido != null && e.sistema_concluido !== "") r.pct = Number(e.sistema_concluido);
       if (e.dificuldades) r.block = String(e.dificuldades);
-      if (hasData(r)) d.enc[mod + "-" + e.encontro] = r;
+      if (hasData(r)) d.enc[mod + "-" + num] = r;
     });
     return normalize(d);
   }
