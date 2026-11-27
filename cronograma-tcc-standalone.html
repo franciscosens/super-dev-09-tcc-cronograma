@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TCC Super Dev 9</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: uma coluna; o diário é uma sequência de encontros (um cartão por encontro, em ordem de data), com uma faixa de quadradinhos no topo, como o gráfico de contribuições do GitHub. */
+:root {
+  --bg: #F3F6F5;
+  --surface: #FFFFFF;
+  --ink: #10201C;
+  --muted: #586A65;
+  --line: #D6E0DC;
+  --front: #0B7A62;
+  --front-tint: #DFF1EA;
+  --back: #B4511A;
+  --back-tint: #F8E7DC;
+  --good: #1D7A3A;
+  --good-tint: #E0F3E5;
+  --warn: #8A5A00;
+  --warn-tint: #FFF1CF;
+  --bad: #B42318;
+  --bad-tint: #FBE6E3;
+  --plan: #2456A6;
+  --plan-tint: #E3ECFA;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1412; --surface: #131E1B; --ink: #E4EDEA; --muted: #93A59F; --line: #24332F;
+    --front: #45C9A1; --front-tint: #12302A; --back: #F2925C; --back-tint: #33221A;
+    --good: #5FD38A; --good-tint: #12301D; --warn: #E9B44D; --warn-tint: #2E2613; --bad: #F2837A; --bad-tint: #3A1A17;
+    --plan: #86ABF2; --plan-tint: #17243A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1412; --surface: #131E1B; --ink: #E4EDEA; --muted: #93A59F; --line: #24332F;
+  --front: #45C9A1; --front-tint: #12302A; --back: #F2925C; --back-tint: #33221A;
+  --good: #5FD38A; --good-tint: #12301D; --warn: #E9B44D; --warn-tint: #2E2613; --bad: #F2837A; --bad-tint: #3A1A17;
+  --plan: #86ABF2; --plan-tint: #17243A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap {
+  max-width: 1000px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: grid; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; line-height: 1.15; font-weight: 700; }
+h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 700; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--front); outline-offset: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Cabeçalho ---------- */
+header.top { display: grid; gap: 20px; }
+.top .lede { max-width: 62ch; color: var(--muted); font-size: 1.05rem; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.chip.front { border-color: var(--front); color: var(--front); }
+.chip.back { border-color: var(--back); color: var(--back); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.92rem; }
+nav.toc a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+nav.toc a:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ---------- Status ---------- */
+.status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.stat .value { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.stat .sub { color: var(--muted); font-size: 0.88rem; }
+.stat.is-hot { border-color: var(--front); box-shadow: inset 0 0 0 1px var(--front); }
+
+section { display: grid; gap: 20px; }
+.section-head { display: grid; gap: 6px; }
+.section-head p { color: var(--muted); max-width: 64ch; }
+
+/* ---------- Como funciona ---------- */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: st; }
+ol.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 6px; align-content: start; min-width: 0; counter-increment: st; }
+ol.steps li::before { content: counter(st); font-family: var(--font-mono); font-weight: 600; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); }
+ol.steps h3 { font-size: 1rem; }
+ol.steps p { color: var(--muted); font-size: 0.93rem; }
+.rule-line { font-size: 0.95rem; border-left: 3px solid var(--ink); padding: 2px 0 2px 12px; }
+
+/* ---------- Formulário ---------- */
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > label, .field > .label { font-size: 0.82rem; font-weight: 500; color: var(--ink); }
+.field .hint { font-size: 0.78rem; color: var(--muted); }
+input[type="text"], input[type="url"], input[type="number"], textarea {
+  font: inherit; font-size: 0.93rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; width: 100%;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--front); box-shadow: 0 0 0 2px var(--front-tint); }
+textarea { resize: vertical; min-height: 72px; line-height: 1.45; }
+textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; font-style: italic; }
+.identity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.repos { display: grid; gap: 8px; }
+.repos-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.repos-head .label { font-size: 0.82rem; font-weight: 500; }
+#repo-list { display: grid; gap: 8px; }
+.repo-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.btn.small { font-size: 0.84rem; padding: 5px 12px; }
+.btn.icon { padding: 6px 10px; color: var(--muted); }
+input[type="file"] { font: inherit; font-size: 0.88rem; color: var(--muted); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: 0.9rem; font-weight: 500; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn:hover { border-color: var(--ink); }
+.btn.danger { color: var(--bad); }
+.toast { font-size: 0.88rem; color: var(--good); min-height: 1.2em; }
+.toast.err { color: var(--bad); }
+.restore { display: grid; gap: 8px; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 14px; }
+#md-out, #restore-in { font-family: var(--font-mono); font-size: 0.8rem; min-height: 160px; }
+
+/* ---------- Faixa de encontros ---------- */
+.strip-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 12px; }
+.strip-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; align-items: baseline; }
+.strip-top .big { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.strip-top .muted { color: var(--muted); font-size: 0.88rem; }
+.strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+.strip .sep { width: 1px; align-self: stretch; background: var(--line); margin-inline: 4px; }
+.sq { display: grid; justify-items: center; gap: 3px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); }
+.sq i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); display: block; }
+.sq small { font-family: var(--font-mono); font-size: 0.64rem; }
+.sq[data-st="entregue"] i { background: var(--good); border-color: var(--good); }
+.sq[data-st="parcial"] i { background: var(--warn); border-color: var(--warn); }
+.sq[data-st="nao"] i { background: var(--bad); border-color: var(--bad); }
+.sq.is-due i { border: 1.5px dashed var(--muted); }
+.sq { position: relative; }
+.sq[data-plan="1"][data-st=""] i { background: var(--plan-tint); border: 1.5px solid var(--plan); }
+.sq[data-plan="1"]::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--plan); border: 2px solid var(--surface); }
+.sq.is-sel small { color: var(--ink); font-weight: 600; }
+.legend i.p { background: var(--plan-tint); border: 1.5px solid var(--plan); }
+
+/* ---------- Visualização ---------- */
+.viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.viewbar .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.viewbar button { font: inherit; font-size: 0.88rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.viewbar button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.viewbar .info { font-size: 0.86rem; color: var(--muted); }
+.viewbar .info button { padding: 2px 10px; font-size: 0.82rem; }
+
+/* ---------- Lista de itens planejados ---------- */
+ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.items li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px 4px 10px; }
+ul.items input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--good); margin: 0; }
+ul.items input.item-text { border: 0; padding: 6px 4px; background: transparent; box-shadow: none; }
+ul.items input.item-text:focus { box-shadow: none; outline: 2px solid var(--front); outline-offset: 0; border-radius: 4px; }
+ul.items li.done input.item-text { text-decoration: line-through; color: var(--muted); }
+ul.items .rm { font: inherit; font-size: 1.1rem; line-height: 1; width: 28px; height: 28px; border-radius: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+ul.items .rm:hover { background: var(--bad-tint); color: var(--bad); }
+.items-empty { font-size: 0.86rem; color: var(--muted); }
+.add-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.items-count { font-size: 0.8rem; color: var(--muted); font-family: var(--font-mono); }
+.pill[data-st="plan"] { background: var(--plan-tint); color: var(--plan); border-color: transparent; }
+.sq.is-today i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); background: var(--bg); }
+.legend i.g { background: var(--good); border-color: var(--good); }
+.legend i.w { background: var(--warn); border-color: var(--warn); }
+.legend i.b { background: var(--bad); border-color: var(--bad); }
+.legend i.d { border: 1.5px dashed var(--muted); }
+
+/* ---------- Cartões de encontro ---------- */
+.module { display: grid; gap: 10px; }
+.module + .module { margin-top: 24px; }
+.module[data-mod="tcc1"] { --c: var(--front); --tint: var(--front-tint); }
+.module[data-mod="tcc2"] { --c: var(--back); --tint: var(--back-tint); }
+.module-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding-bottom: 8px; border-bottom: 2px solid var(--c); }
+.module-head h3 { color: var(--c); font-size: 1.15rem; }
+.module-head .meta { color: var(--muted); font-size: 0.9rem; }
+.gap-row { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 0.86rem; padding: 2px 4px; }
+.gap-row .mono { min-width: 92px; }
+.gap-row::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+
+details.enc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+details.enc[open] { border-color: var(--c); }
+details.enc.is-today { box-shadow: inset 4px 0 0 var(--c); }
+details.enc > summary {
+  list-style: none; cursor: pointer;
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) auto auto 18px; gap: 14px; align-items: center;
+  padding: 12px 16px;
+}
+details.enc > summary::-webkit-details-marker { display: none; }
+details.enc > summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted); text-align: center; }
+details.enc[open] > summary::after { content: "−"; }
+.enc .date { display: grid; }
+.enc .date strong { font-family: var(--font-mono); font-size: 0.98rem; font-variant-numeric: tabular-nums; }
+.enc .date small { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); }
+.enc .ttl { display: grid; min-width: 0; }
+.enc .ttl strong { font-weight: 600; }
+.enc .ttl small { color: var(--muted); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flag { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bg); background: var(--c); padding: 1px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 1px; }
+.pill { font-family: var(--font-mono); font-size: 0.76rem; padding: 2px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+.pill[data-st="entregue"] { background: var(--good-tint); color: var(--good); border-color: transparent; }
+.pill[data-st="parcial"] { background: var(--warn-tint); color: var(--warn); border-color: transparent; }
+.pill[data-st="nao"] { background: var(--bad-tint); color: var(--bad); border-color: transparent; }
+.pct { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.enc-body { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 20px; padding: 16px 16px 18px; border-top: 1px solid var(--line); }
+.phase { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.phase-title { display: flex; align-items: baseline; gap: 8px; }
+.phase-title h4 { margin: 0; font-family: var(--font-display); font-size: 1rem; }
+.phase-title span { font-size: 0.8rem; color: var(--muted); }
+.phase.before { background: var(--tint); border-radius: 8px; padding: 14px; }
+.enc-note { font-size: 0.84rem; color: var(--warn); background: var(--warn-tint); border-radius: 6px; padding: 4px 10px; justify-self: start; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg legend { font-size: 0.82rem; font-weight: 500; margin-bottom: 4px; padding: 0; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { font-size: 0.88rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: var(--surface); }
+.seg input:focus-visible + label { outline: 2px solid var(--front); outline-offset: 2px; }
+.seg input[value="entregue"]:checked + label { background: var(--good); color: var(--surface); border-color: var(--good); }
+.seg input[value="parcial"]:checked + label { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+.seg input[value="nao"]:checked + label { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; }
+.pct-input { display: flex; align-items: center; gap: 6px; }
+.pct-input input { text-align: right; font-family: var(--font-mono); }
+
+/* ---------- Apresentação ---------- */
+.pres { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.minutes { display: flex; gap: 3px; }
+.minutes span { height: 10px; border-radius: 2px; background: var(--line); }
+.minutes span:nth-child(2) { background: var(--front); }
+ol.script { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+ol.script li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+ol.script .min { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); padding-top: 2px; }
+ol.script strong { display: block; font-weight: 600; }
+ol.script p { color: var(--muted); font-size: 0.9rem; }
+.calc-row .field { width: 120px; }
+.days { display: grid; gap: 8px; }
+.day { display: grid; grid-template-columns: 90px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 0.9rem; }
+.day .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.day .bar span { display: block; height: 100%; background: var(--back); }
+.day .n { font-family: var(--font-mono); text-align: right; }
+.calc-msg { font-size: 0.9rem; }
+.calc-msg.bad { color: var(--warn); background: var(--warn-tint); padding: 8px 12px; border-radius: 8px; }
+.tip { font-size: 0.9rem; color: var(--muted); }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 820px) {
+  .status, ol.steps, .identity, .pres { grid-template-columns: minmax(0, 1fr); }
+  .enc-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  details.enc > summary { grid-template-columns: 58px minmax(0, 1fr) 18px; row-gap: 6px; }
+  details.enc > summary .date { grid-row: 1 / span 2; }
+  details.enc > summary [data-pill] { grid-column: 2; grid-row: 2; justify-self: start; }
+  details.enc > summary [data-pct] { grid-column: 2; grid-row: 2; justify-self: end; }
+  details.enc > summary::after { grid-column: 3; grid-row: 1; }
+  .row2 { grid-template-columns: minmax(0, 1fr); }
+  .repo-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .repo-row .r-url { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .day .bar span { transition: width 0.3s ease; }
+  details.enc { transition: border-color 0.2s ease; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow">Super Dev 9 · prof. Francisco · 06/11/2026 a 17/02/2027</span>
+    <h1>Diário de entregas do TCC</h1>
+    <p class="lede">Cada aluno constrói um sistema com front-end em Angular e back-end em Python, e decide o que entrega em cada encontro. Aqui você registra o que planejou, o que entregou e como entregou, encontro por encontro.</p>
+    <div class="stack">
+      <span class="chip front">TCC 1 · Front-end · 4 encontros</span>
+      <span class="chip back">TCC 2 · Back-end · 13 encontros</span>
+      <span class="chip">Angular</span>
+      <span class="chip">Python</span>
+    </div>
+    <nav class="toc" aria-label="Seções">
+      <a href="#como">Como funciona</a>
+      <a href="#diario">Meu diário</a>
+      <a href="#apresentacao">Apresentação final</a>
+    </nav>
+  </header>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <section id="como">
+    <div class="section-head">
+      <h2>Como funciona</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>No início do encontro</h3><p>Escreva o que você pretende entregar até o fim do encontro. Seja específico: quais telas, funcionalidades ou endpoints.</p></li>
+      <li><h3>No fim do encontro</h3><p>Marque se entregou, descreva o que ficou pronto e como foi feito, e cole o link do commit no GitHub.</p></li>
+      <li><h3>Salve no repositório</h3><p>Clique em "Copiar DIARIO.md" e salve o texto num arquivo DIARIO.md na raiz do repositório principal. É por ele que o professor acompanha. Se o professor pedir, envie também o JSON.</p></li>
+    </ol>
+    <p class="rule-line">Uma entrega só conta se estiver no GitHub e rodar na demonstração.</p>
+  </section>
+
+  <section id="diario">
+    <div class="section-head">
+      <h2>Meu diário</h2>
+      <p>O que você digita fica salvo só neste navegador. Se trocar de computador, use "Importar" e cole o seu DIARIO.md ou o JSON.</p>
+    </div>
+
+    <div class="identity">
+      <div class="field"><label for="aluno">Seu nome</label><input type="text" id="aluno" autocomplete="name"></div>
+      <div class="field"><label for="sistema">Nome do sistema</label><input type="text" id="sistema"></div>
+    </div>
+
+    <div class="repos">
+      <div class="repos-head">
+        <span class="label">Repositórios</span>
+        <button type="button" class="btn small" id="add-repo">+ Adicionar repositório</button>
+      </div>
+      <div id="repo-list"></div>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="btn primary" id="copy-md">Copiar DIARIO.md</button>
+      <button type="button" class="btn" id="dl-md" hidden>Baixar DIARIO.md</button>
+      <button type="button" class="btn" id="copy-json">Copiar JSON</button>
+      <button type="button" class="btn" id="dl-json" hidden>Baixar JSON</button>
+      <button type="button" class="btn" id="toggle-restore" aria-expanded="false" aria-controls="restore">Importar</button>
+      <button type="button" class="btn danger" id="clear-all">Apagar tudo</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+    <textarea id="md-out" readonly hidden aria-label="Texto para copiar"></textarea>
+    <div class="restore" id="restore" hidden>
+      <label for="restore-in" class="tip">Cole aqui o DIARIO.md inteiro (incluindo a última linha) ou o JSON exportado. Também dá para escolher o arquivo.</label>
+      <input type="file" id="restore-file" accept=".json,.md,.txt,application/json,text/markdown,text/plain">
+      <textarea id="restore-in"></textarea>
+      <div class="toolbar"><button type="button" class="btn primary" id="do-restore">Importar diário</button></div>
+    </div>
+
+    <div class="strip-box">
+      <div class="strip-top">
+        <div><span class="eyebrow">Andamento</span><div class="big" id="sum-main"></div></div>
+        <div class="muted" id="sum-sub"></div>
+      </div>
+      <div class="strip" id="strip"></div>
+      <div class="legend">
+        <span><i class="g"></i>Entregue</span>
+        <span><i class="w"></i>Parcial</span>
+        <span><i class="b"></i>Não entregue</span>
+        <span><i class="p"></i>Só planejado</span>
+        <span><i class="d"></i>Já aconteceu, sem registro</span>
+        <span><i></i>Ainda não aconteceu</span>
+        <span>Ponto azul no canto: tem planejamento</span>
+      </div>
+    </div>
+
+    <div class="viewbar">
+      <div class="chips" role="group" aria-label="Quais encontros mostrar">
+        <button type="button" data-view="atual" aria-pressed="true">Encontro atual</button>
+        <button type="button" data-view="proximos" aria-pressed="false">Próximos</button>
+        <button type="button" data-view="ate-hoje" aria-pressed="false">Até hoje</button>
+        <button type="button" data-view="todos" aria-pressed="false">Todos</button>
+      </div>
+      <span class="info" id="view-info" aria-live="polite"></span>
+    </div>
+
+    <div id="encontros"></div>
+  </section>
+
+  <section id="apresentacao">
+    <div class="section-head">
+      <h2>Apresentação final</h2>
+      <p>Em 15/02 (4h) e 17/02 (2h). Cada aluno tem 15 minutos: 10 de apresentação e 5 de perguntas da turma e do professor.</p>
+    </div>
+    <div class="pres">
+      <div class="panel">
+        <h3>Roteiro de 10 minutos</h3>
+        <div class="minutes" aria-hidden="true">
+          <span style="flex: 1"></span><span style="flex: 5"></span><span style="flex: 2"></span><span style="flex: 1"></span><span style="flex: 1"></span>
+        </div>
+        <ol class="script">
+          <li><span class="min">1 min</span><div><strong>Problema e público</strong><p>Para quem é o sistema e qual problema ele resolve.</p></div></li>
+          <li><span class="min">5 min</span><div><strong>Demonstração ao vivo</strong><p>O fluxo principal do início ao fim.</p></div></li>
+          <li><span class="min">2 min</span><div><strong>Arquitetura</strong><p>Angular → API Python → banco.</p></div></li>
+          <li><span class="min">1 min</span><div><strong>Maior dificuldade</strong><p>O que travou e como foi resolvido. O diário ajuda aqui.</p></div></li>
+          <li><span class="min">1 min</span><div><strong>Próximo passo</strong><p>O que ficou de fora e viria depois.</p></div></li>
+        </ol>
+        <p class="tip">Tenha um vídeo curto da demonstração gravado como plano B.</p>
+      </div>
+      <div class="panel">
+        <h3>Cabe todo mundo?</h3>
+        <div class="calc-row">
+          <div class="field">
+            <label for="turma">Alunos na turma</label>
+            <input type="number" id="turma" min="1" max="60" value="20">
+          </div>
+        </div>
+        <div class="days" id="days"></div>
+        <p class="calc-msg" id="calc-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Super Dev 9 · TCC 1 (Front-end) e TCC 2 (Back-end) · prof. Francisco</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Calendário ---------- */
+  var ENC = [
+    { kind: "aula", mod: "tcc1", n: 1, date: "2026-11-06" },
+    { kind: "pausa", mod: "tcc1", date: "2026-11-13", title: "Sem aula · reunião dos instrutores" },
+    { kind: "pausa", mod: "tcc1", date: "2026-11-20", title: "Feriado · Consciência Negra" },
+    { kind: "aula", mod: "tcc1", n: 2, date: "2026-11-27" },
+    { kind: "aula", mod: "tcc1", n: 3, date: "2026-12-04" },
+    { kind: "aula", mod: "tcc1", n: 4, date: "2026-12-11" },
+
+    { kind: "aula", mod: "tcc2", n: 1, date: "2026-12-18", note: "Último encontro antes das férias. Retorno em 20/01." },
+    { kind: "pausa", mod: "tcc2", date: "2026-12-19", label: "19/12 a 19/01", title: "Férias" },
+    { kind: "aula", mod: "tcc2", n: 2, date: "2027-01-20" },
+    { kind: "aula", mod: "tcc2", n: 3, date: "2027-01-22" },
+    { kind: "aula", mod: "tcc2", n: 4, date: "2027-01-25" },
+    { kind: "aula", mod: "tcc2", n: 5, date: "2027-01-27" },
+    { kind: "aula", mod: "tcc2", n: 6, date: "2027-01-29" },
+    { kind: "aula", mod: "tcc2", n: 7, date: "2027-02-01" },
+    { kind: "aula", mod: "tcc2", n: 8, date: "2027-02-03" },
+    { kind: "aula", mod: "tcc2", n: 9, date: "2027-02-05" },
+    { kind: "pausa", mod: "tcc2", date: "2027-02-08", title: "Carnaval" },
+    { kind: "aula", mod: "tcc2", n: 10, date: "2027-02-10", note: "Quarta-feira de Cinzas: horário a confirmar." },
+    { kind: "aula", mod: "tcc2", n: 11, date: "2027-02-12" },
+    { kind: "aula", mod: "tcc2", n: 12, date: "2027-02-15", tag: "Apresentações" },
+    { kind: "aula", mod: "tcc2", n: 13, date: "2027-02-17", tag: "Apresentações · 2h" }
+  ];
+  var MODS = {
+    tcc1: { title: "TCC 1 · Front-end", short: "TCC 1", meta: "4 encontros · sextas-feiras" },
+    tcc2: { title: "TCC 2 · Back-end", short: "TCC 2", meta: "13 encontros · seg, qua e sex a partir de 20/01" }
+  };
+  var STATUS = { entregue: "Entregue", parcial: "Parcial", nao: "Não entregue" };
+
+  /* ---------- Utilitários ---------- */
+  var WD = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  function parse(s) { var p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function ddmm(d) { return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
+  function full(d) { return ddmm(d) + "/" + d.getFullYear(); }
+  var now = new Date();
+  var TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  function daysFrom(d) { return Math.round((d - TODAY) / 864e5); }
+  function emDias(n) { return n === 0 ? "hoje" : n === 1 ? "amanhã" : "em " + n + " dias"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function store(key, val) {
+    try {
+      if (val === undefined) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) { return null; }
+  }
+
+  ENC.forEach(function (e) {
+    e.d = parse(e.date);
+    if (e.kind === "aula") e.id = e.mod + "-" + e.n;
+  });
+  var AULAS = ENC.filter(function (e) { return e.kind === "aula"; });
+  var FOCUS = AULAS.find(function (e) { return e.d >= TODAY; });
+
+  /* ---------- Estado ---------- */
+  var KEY = "tcc-diario-v1";
+  function normalize(d) {
+    d = d && typeof d === "object" ? d : {};
+    var out = { aluno: String(d.aluno || ""), sistema: String(d.sistema || ""), repos: [], enc: d.enc && typeof d.enc === "object" ? d.enc : {} };
+    if (Array.isArray(d.repos)) {
+      out.repos = d.repos.map(function (r) { return { nome: String((r && r.nome) || ""), url: String((r && r.url) || "") }; });
+    } else if (d.repo) {
+      out.repos = [{ nome: "", url: String(d.repo) }];
+    }
+    if (!out.repos.length) out.repos = [{ nome: "", url: "" }];
+    Object.keys(out.enc).forEach(function (k) {
+      var r = out.enc[k] && typeof out.enc[k] === "object" ? out.enc[k] : {};
+      if (Array.isArray(r.items)) {
+        r.items = r.items.map(function (i) { return { texto: String((i && i.texto) || ""), feito: !!(i && i.feito) }; });
+      } else {
+        r.items = linesToItems(r.plan);
+      }
+      delete r.plan;
+      out.enc[k] = r;
+    });
+    return out;
+  }
+  function linesToItems(s) {
+    if (typeof s !== "string") return [];
+    return s.split(/\n+/).map(function (l) {
+      var feito = /^\s*[-*]\s*\[[xX]\]/.test(l);
+      return { texto: l.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, "").trim(), feito: feito };
+    }).filter(function (i) { return i.texto; });
+  }
+  function itemsOf(r) { return (r.items || []).filter(function (i) { return i.texto.trim(); }); }
+  function planned(r) { return itemsOf(r).length > 0; }
+  var diary = normalize(store(KEY));
+  function save() { store(KEY, diary); }
+  function rec(id) { return diary.enc[id] || {}; }
+  function hasPct(r) { return r.pct !== undefined && r.pct !== "" && r.pct !== null; }
+  function hasData(r) { return !!(r && (planned(r) || r.status || r.what || r.how || r.link || r.block || hasPct(r))); }
+
+  /* ---------- Status no topo ---------- */
+  function renderStatus() {
+    var html = "";
+    if (FOCUS) {
+      var n = daysFrom(FOCUS.d);
+      html += '<div class="stat' + (n === 0 ? " is-hot" : "") + '"><span class="eyebrow">' + (n === 0 ? "Encontro de hoje" : "Próximo encontro") + "</span>" +
+        '<span class="value">Encontro ' + FOCUS.n + " · " + MODS[FOCUS.mod].short + "</span>" +
+        '<span class="sub">' + ddmm(FOCUS.d) + " (" + WD[FOCUS.d.getDay()] + ") · " + emDias(n) + "</span>" +
+        '<span class="sub">' + (planned(rec(FOCUS.id)) ? "Planejado: " + itemsOf(rec(FOCUS.id)).length + (itemsOf(rec(FOCUS.id)).length === 1 ? " item" : " itens") : "Ainda sem planejamento") + "</span></div>";
+    } else {
+      html += '<div class="stat"><span class="eyebrow">Encontros</span><span class="value">Curso encerrado</span><span class="sub">O último encontro foi em 17/02/2027.</span></div>';
+    }
+    var past = AULAS.filter(function (e) { return e.d <= TODAY; });
+    var done = past.filter(function (e) { return rec(e.id).status; }).length;
+    html += '<div class="stat"><span class="eyebrow">Meus registros</span><span class="value">' + done + " de " + past.length + "</span>" +
+      '<span class="sub">encontros já realizados com status marcado</span></div>';
+    var pres = daysFrom(parse("2027-02-15"));
+    html += '<div class="stat"><span class="eyebrow">Apresentações</span><span class="value">' + (pres > 0 ? pres + " dias" : pres === 0 ? "Hoje" : "Concluídas") + "</span>" +
+      '<span class="sub">15/02 (4h) e 17/02 (2h)</span></div>';
+    document.getElementById("status").innerHTML = html;
+  }
+
+  /* ---------- Faixa de quadradinhos ---------- */
+  function renderStrip() {
+    var out = "", lastMod = "";
+    AULAS.forEach(function (e) {
+      if (lastMod && e.mod !== lastMod) out += '<span class="sep" aria-hidden="true"></span>';
+      lastMod = e.mod;
+      var r = rec(e.id);
+      var cls = "sq";
+      if (!r.status && e.d <= TODAY) cls += " is-due";
+      if (+e.d === +TODAY) cls += " is-today";
+      if (view === e.id) cls += " is-sel";
+      var label = MODS[e.mod].short + ", encontro " + e.n + ", " + ddmm(e.d) + ": " + (r.status ? STATUS[r.status] : e.d <= TODAY ? "sem registro" : "ainda não aconteceu") + (planned(r) ? ", planejado" : ", sem planejamento");
+      out += '<button type="button" class="' + cls + '" data-go="' + e.id + '" data-st="' + (r.status || "") + '" data-plan="' + (planned(r) ? 1 : 0) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><i></i><small>' + ddmm(e.d) + "</small></button>";
+    });
+    document.getElementById("strip").innerHTML = out;
+
+    var counts = { entregue: 0, parcial: 0, nao: 0 };
+    var lastPct = null;
+    AULAS.forEach(function (e) {
+      var r = rec(e.id);
+      if (r.status) counts[r.status]++;
+      if (hasPct(r)) lastPct = r.pct;
+    });
+    document.getElementById("sum-main").textContent = lastPct === null ? "Sistema: sem registro" : "Sistema " + lastPct + "% concluído";
+    document.getElementById("sum-sub").textContent = counts.entregue + " entregues · " + counts.parcial + " parciais · " + counts.nao + " não entregues";
+  }
+
+  /* ---------- Cartões ---------- */
+  function radio(id, val, cur) {
+    var rid = "st-" + id + "-" + val;
+    return '<input type="radio" name="st-' + id + '" id="' + rid + '" value="' + val + '" data-id="' + id + '" data-k="status"' + (cur === val ? " checked" : "") + '><label for="' + rid + '">' + STATUS[val] + "</label>";
+  }
+  function summaryBits(e) {
+    var r = rec(e.id), its = itemsOf(r), feitos = its.filter(function (i) { return i.feito; }).length;
+    var st = r.status || (its.length ? "plan" : "");
+    var txt = r.status ? STATUS[r.status] : its.length ? "planejado" : e.d <= TODAY ? "sem registro" : "sem plano";
+    var pill = '<span class="pill" data-st="' + st + '">' + txt + "</span>";
+    var pct = '<span class="pct">' + (hasPct(r) ? r.pct + "%" : "") + "</span>";
+    var plan = its.length
+      ? its.length + (its.length === 1 ? " item planejado" : " itens planejados") + " · " + feitos + (feitos === 1 ? " feito" : " feitos") + " · " + its[0].texto + (its.length > 1 ? "…" : "")
+      : (e.tag ? e.tag + " · " : "") + "Planejamento não preenchido";
+    return { pill: pill, pct: pct, plan: plan };
+  }
+
+  function itemsHtml(id) {
+    var r = rec(id), list = r.items || [];
+    var out = "";
+    if (!list.length) out += '<p class="items-empty">Nenhum item ainda. Adicione um item por tarefa.</p>';
+    else {
+      out += '<ul class="items">';
+      list.forEach(function (it, i) {
+        out += '<li' + (it.feito ? ' class="done"' : "") + '>' +
+          '<input type="checkbox" id="it-' + id + '-' + i + '" data-item="' + id + '" data-i="' + i + '" aria-label="Marcar item ' + (i + 1) + ' como feito"' + (it.feito ? " checked" : "") + ">" +
+          '<input type="text" class="item-text" id="itt-' + id + '-' + i + '" data-item="' + id + '" data-i="' + i + '" aria-label="Item ' + (i + 1) + '" value="' + esc(it.texto) + '">' +
+          '<button type="button" class="rm" data-rm-item="' + id + '" data-i="' + i + '" aria-label="Remover item ' + (i + 1) + '">×</button>' +
+          "</li>";
+      });
+      out += "</ul>";
+    }
+    var its = itemsOf(r), feitos = its.filter(function (x) { return x.feito; }).length;
+    if (its.length) out += '<span class="items-count">' + feitos + " de " + its.length + " feitos</span>";
+    return out;
+  }
+  function renderItems(id) {
+    document.getElementById("items-" + id).innerHTML = itemsHtml(id);
+  }
+
+  function renderEncontros() {
+    var out = "";
+    ["tcc1", "tcc2"].forEach(function (mod) {
+      var m = MODS[mod];
+      out += '<div class="module" data-mod="' + mod + '"><div class="module-head"><h3>' + m.title + '</h3><span class="meta">' + m.meta + "</span></div>";
+      ENC.filter(function (e) { return e.mod === mod; }).forEach(function (e) {
+        if (e.kind === "pausa") {
+          out += '<div class="gap-row" data-date="' + e.date + '"><span class="mono">' + esc(e.label || ddmm(e.d)) + "</span><span>" + esc(e.title) + "</span></div>";
+          return;
+        }
+        var r = rec(e.id), id = e.id, b = summaryBits(e);
+        var isToday = +e.d === +TODAY;
+        out += '<details class="enc' + (isToday ? " is-today" : "") + '" id="enc-' + id + '" data-id="' + id + '"' + (FOCUS && FOCUS.id === id ? " open" : "") + ">" +
+          "<summary>" +
+          '<span class="date"><strong>' + ddmm(e.d) + "</strong><small>" + WD[e.d.getDay()] + "</small></span>" +
+          '<span class="ttl"><strong>Encontro ' + e.n + (e.tag ? " · " + esc(e.tag) : "") + (isToday ? '<span class="flag">hoje</span>' : "") + '</strong><small data-plan="' + id + '">' + esc(b.plan) + "</small></span>" +
+          '<span data-pill="' + id + '">' + b.pill + "</span>" +
+          '<span data-pct="' + id + '">' + b.pct + "</span>" +
+          "</summary>" +
+          '<div class="enc-body">' +
+            '<div class="phase before">' +
+              '<div class="phase-title"><h4>Planejado</h4><span>no início do encontro</span></div>' +
+              (e.note ? '<span class="enc-note">' + esc(e.note) + "</span>" : "") +
+              '<div class="field"><span class="label">O que vou entregar neste encontro</span>' +
+              '<div id="items-' + id + '">' + itemsHtml(id) + "</div></div>" +
+              '<div class="add-item">' +
+                '<input type="text" id="add-' + id + '" data-add="' + id + '" aria-label="Novo item do encontro ' + e.n + '" placeholder="Novo item e Enter">' +
+                '<button type="button" class="btn small" data-add-btn="' + id + '">Adicionar</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="phase">' +
+              '<div class="phase-title"><h4>Entregue</h4><span>no fim do encontro</span></div>' +
+              '<fieldset class="seg"><legend>Status</legend>' + radio(id, "entregue", r.status) + radio(id, "parcial", r.status) + radio(id, "nao", r.status) + "</fieldset>" +
+              '<div class="field"><label for="what-' + id + '">O que eu entreguei</label>' +
+              '<textarea id="what-' + id + '" data-id="' + id + '" data-k="what">' + esc(r.what) + "</textarea></div>" +
+              '<div class="field"><label for="how-' + id + '">Como eu entreguei</label><span class="hint">Como foi feito e como testar ou ver funcionando.</span>' +
+              '<textarea id="how-' + id + '" data-id="' + id + '" data-k="how">' + esc(r.how) + "</textarea></div>" +
+              '<div class="row2">' +
+                '<div class="field"><label for="link-' + id + '">Links dos commits</label><span class="hint">Um por linha, de qualquer repositório.</span>' +
+                '<textarea id="link-' + id + '" data-id="' + id + '" data-k="link" rows="2" placeholder="https://github.com/…/commit/…">' + esc(r.link) + "</textarea></div>" +
+                '<div class="field"><label for="pct-' + id + '">Sistema concluído</label><div class="pct-input"><input type="number" id="pct-' + id + '" data-id="' + id + '" data-k="pct" min="0" max="100" step="5" inputmode="numeric" value="' + esc(r.pct) + '"><span>%</span></div></div>' +
+              "</div>" +
+              '<div class="field"><label for="block-' + id + '">Dificuldades e bloqueios</label>' +
+              '<textarea id="block-' + id + '" data-id="' + id + '" data-k="block">' + esc(r.block) + "</textarea></div>" +
+            "</div>" +
+          "</div></details>";
+      });
+      out += "</div>";
+    });
+    document.getElementById("encontros").innerHTML = out;
+    applyView();
+  }
+
+  /* ---------- Quais encontros mostrar ---------- */
+  var view = "atual";
+  var VIEW_NAMES = { atual: "Encontro atual", proximos: "Próximos", "ate-hoje": "Até hoje", todos: "Todos" };
+  function visible(e) {
+    if (view === "todos") return true;
+    if (view === "proximos") return e.kind === "aula" && e.d >= TODAY;
+    if (view === "ate-hoje") return e.kind === "aula" && e.d <= TODAY;
+    if (view === "atual") return e.kind === "aula" && e.id === (FOCUS ? FOCUS.id : AULAS[AULAS.length - 1].id);
+    return e.kind === "aula" && e.id === view;
+  }
+  function applyView() {
+    var box = document.getElementById("encontros");
+    var shown = 0;
+    box.querySelectorAll(".module").forEach(function (mod) {
+      var any = false;
+      mod.querySelectorAll("details.enc, .gap-row").forEach(function (el) { el.hidden = true; });
+      ENC.filter(function (e) { return e.mod === mod.dataset.mod; }).forEach(function (e) {
+        var el = e.kind === "aula" ? document.getElementById("enc-" + e.id) : mod.querySelector('.gap-row[data-date="' + e.date + '"]');
+        if (!el) return;
+        var v = visible(e);
+        el.hidden = !v;
+        if (v && e.kind === "aula") { any = true; shown++; }
+      });
+      mod.hidden = !any;
+    });
+    document.querySelectorAll(".viewbar [data-view]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === view)); });
+    var info = document.getElementById("view-info");
+    if (VIEW_NAMES[view]) {
+      info.textContent = "Mostrando " + shown + " de " + AULAS.length + " encontros";
+    } else {
+      var e = AULAS.find(function (x) { return x.id === view; });
+      info.innerHTML = "Mostrando o encontro " + e.n + " do " + MODS[e.mod].short + ' <button type="button" data-view="atual" aria-pressed="false">Voltar ao atual</button>';
+    }
+  }
+  function setView(v) {
+    view = v;
+    applyView();
+    renderStrip();
+    if (!VIEW_NAMES[v] || v === "atual") {
+      var id = VIEW_NAMES[v] ? (FOCUS ? FOCUS.id : AULAS[AULAS.length - 1].id) : v;
+      var det = document.getElementById("enc-" + id);
+      if (det) det.open = true;
+    }
+  }
+
+  function refreshCard(id) {
+    var e = AULAS.find(function (x) { return x.id === id; });
+    var b = summaryBits(e);
+    document.querySelector('[data-pill="' + id + '"]').innerHTML = b.pill;
+    document.querySelector('[data-pct="' + id + '"]').innerHTML = b.pct;
+    document.querySelector('small[data-plan="' + id + '"]').textContent = b.plan;
+  }
+  function afterChange(id) {
+    save();
+    refreshCard(id);
+    renderStrip();
+    renderStatus();
+  }
+
+  function renderRepos() {
+    var out = "";
+    diary.repos.forEach(function (r, i) {
+      out += '<div class="repo-row">' +
+        '<input type="text" class="r-nome" id="repo-nome-' + i + '" data-ri="' + i + '" data-rk="nome" aria-label="Nome do repositório ' + (i + 1) + '" placeholder="Ex.: Front-end" value="' + esc(r.nome) + '">' +
+        '<input type="url" class="r-url" id="repo-url-' + i + '" data-ri="' + i + '" data-rk="url" aria-label="Link do repositório ' + (i + 1) + '" placeholder="https://github.com/…" value="' + esc(r.url) + '">' +
+        '<button type="button" class="btn icon" data-rm="' + i + '" aria-label="Remover repositório ' + (i + 1) + '"' + (diary.repos.length === 1 ? " hidden" : "") + ">Remover</button>" +
+        "</div>";
+    });
+    document.getElementById("repo-list").innerHTML = out;
+  }
+
+  function fillIdentity() {
+    document.getElementById("aluno").value = diary.aluno || "";
+    document.getElementById("sistema").value = diary.sistema || "";
+    renderRepos();
+  }
+
+  /* ---------- Markdown ---------- */
+  function toB64(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function fromB64(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function cell(s) { return String(s || "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim(); }
+  function block(s) { return String(s || "").trim() || "_(em branco)_"; }
+
+  function toMarkdown() {
+    var md = "# Diário de entregas" + (diary.sistema ? " · " + diary.sistema.trim() : "") + "\n\n";
+    if (diary.aluno) md += "**Aluno:** " + diary.aluno.trim() + "  \n";
+    md += "**Atualizado em:** " + full(TODAY) + "\n\n";
+    var repos = diary.repos.filter(function (r) { return r.url.trim() || r.nome.trim(); });
+    if (repos.length) {
+      md += "**Repositórios:**\n\n";
+      repos.forEach(function (r) { md += "- " + (r.nome.trim() ? r.nome.trim() + ": " : "") + (r.url.trim() || "(sem link)") + "\n"; });
+      md += "\n";
+    }
+    var withData = AULAS.filter(function (e) { return hasData(rec(e.id)); });
+    md += "## Resumo\n\n| Módulo | Encontro | Data | Planejado | Status | Sistema concluído |\n| --- | --- | --- | --- | --- | --- |\n";
+    if (!withData.length) md += "| — | — | — | Nenhum encontro registrado | — | — |\n";
+    withData.forEach(function (e) {
+      var r = rec(e.id);
+      var its = itemsOf(r);
+      var planCell = its.length ? its.filter(function (i) { return i.feito; }).length + "/" + its.length + " feitos: " + its.map(function (i) { return i.texto.trim(); }).join("; ") : "";
+      md += "| " + MODS[e.mod].short + " | " + e.n + " | " + ddmm(e.d) + " | " + cell(planCell) + " | " + (r.status ? STATUS[r.status] : "—") + " | " + (hasPct(r) ? r.pct + "%" : "—") + " |\n";
+    });
+    withData.forEach(function (e) {
+      var r = rec(e.id);
+      md += "\n## " + MODS[e.mod].short + " · Encontro " + e.n + " · " + full(e.d) + " (" + WD[e.d.getDay()] + ")\n\n";
+      md += "- **Status:** " + (r.status ? STATUS[r.status] : "não marcado") + "\n";
+      md += "- **Sistema concluído:** " + (hasPct(r) ? r.pct + "%" : "não informado") + "\n";
+      var links = commits(r);
+      md += "- **Commits:**" + (links.length ? "\n" + links.map(function (l) { return "    - " + l; }).join("\n") : " não informado") + "\n\n";
+      var pl = itemsOf(r);
+      md += "### Planejado\n\n" + (pl.length ? pl.map(function (i) { return "- [" + (i.feito ? "x" : " ") + "] " + i.texto.trim().replace(/\s*\n\s*/g, " "); }).join("\n") : "_(em branco)_") + "\n\n";
+      md += "### O que eu entreguei\n\n" + block(r.what) + "\n\n";
+      md += "### Como eu entreguei\n\n" + block(r.how) + "\n\n";
+      md += "### Dificuldades e bloqueios\n\n" + block(r.block) + "\n";
+    });
+    md += "\n<!-- diario-tcc v1 " + toB64(JSON.stringify(diary)) + " -->\n";
+    return md;
+  }
+
+  function commits(r) {
+    return String(r.link || "").split(/\s*\n\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  /* ---------- JSON ---------- */
+  var ST_OUT = { entregue: "entregue", parcial: "parcial", nao: "nao_entregue" };
+  var ST_IN = { entregue: "entregue", parcial: "parcial", nao_entregue: "nao", nao: "nao" };
+
+  function toExport() {
+    return {
+      formato: "diario-tcc",
+      versao: 2,
+      turma: "Super Dev 9",
+      exportado_em: new Date().toISOString(),
+      aluno: diary.aluno.trim(),
+      sistema: diary.sistema.trim(),
+      repositorios: diary.repos.filter(function (r) { return r.url.trim() || r.nome.trim(); }).map(function (r) { return { nome: r.nome.trim(), url: r.url.trim() }; }),
+      encontros: AULAS.map(function (e) {
+        var r = rec(e.id);
+        return {
+          modulo: MODS[e.mod].short,
+          encontro: e.n,
+          data: e.date,
+          planejado: itemsOf(r).map(function (i) { return { item: i.texto.trim(), feito: !!i.feito }; }),
+          status: r.status ? ST_OUT[r.status] : null,
+          entregue: r.what || "",
+          como: r.how || "",
+          commits: commits(r),
+          sistema_concluido: hasPct(r) ? Number(r.pct) : null,
+          dificuldades: r.block || ""
+        };
+      })
+    };
+  }
+
+  function fromExport(x) {
+    var d = { aluno: x.aluno, sistema: x.sistema, repos: x.repositorios, enc: {} };
+    (x.encontros || []).forEach(function (e) {
+      var mod = e.modulo === "TCC 2" ? "tcc2" : e.modulo === "TCC 1" ? "tcc1" : null;
+      if (!mod || e.encontro == null) return;
+      var r = {};
+      if (Array.isArray(e.planejado)) {
+        r.items = e.planejado.map(function (p) {
+          return typeof p === "string" ? { texto: p, feito: false } : { texto: String((p && (p.item || p.texto)) || ""), feito: !!(p && p.feito) };
+        }).filter(function (p) { return p.texto.trim(); });
+      } else if (e.planejado) {
+        r.items = linesToItems(String(e.planejado));
+      }
+      if (e.status && ST_IN[e.status]) r.status = ST_IN[e.status];
+      if (e.entregue) r.what = String(e.entregue);
+      if (e.como) r.how = String(e.como);
+      if (Array.isArray(e.commits) && e.commits.length) r.link = e.commits.join("\n");
+      if (e.sistema_concluido != null && e.sistema_concluido !== "") r.pct = Number(e.sistema_concluido);
+      if (e.dificuldades) r.block = String(e.dificuldades);
+      if (hasData(r)) d.enc[mod + "-" + e.encontro] = r;
+    });
+    return normalize(d);
+  }
+
+  function parseImport(txt) {
+    var t = String(txt || "").trim();
+    if (!t) return { err: "Cole o DIARIO.md ou o JSON antes de importar." };
+    if (t.charAt(0) === "{") {
+      var x;
+      try { x = JSON.parse(t); } catch (e) { return { err: "Esse JSON está com erro de formato. Exporte de novo pela página e cole sem alterar." }; }
+      if (x.formato !== "diario-tcc") return { err: "Esse JSON não é um diário do TCC exportado por esta página." };
+      return { data: fromExport(x) };
+    }
+    var m = t.match(/<!--\s*diario-tcc v1 ([A-Za-z0-9+/=]+)\s*-->/);
+    if (!m) return { err: "Não encontrei os dados do diário nesse texto. Cole o DIARIO.md inteiro, incluindo a última linha, que começa com <!-- diario-tcc." };
+    try { return { data: normalize(JSON.parse(fromB64(m[1]))) }; }
+    catch (e) { return { err: "A última linha do DIARIO.md está incompleta ou foi alterada. Copie o arquivo de novo direto do GitHub." }; }
+  }
+
+  function slug(s) {
+    return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function fileBase() {
+    var n = slug(diary.aluno);
+    return "diario-tcc" + (n ? "-" + n : "");
+  }
+
+  var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast("Arquivo " + name + " baixado.");
+  }
+
+  function copyText(text, okMsg) {
+    var out = document.getElementById("md-out");
+    out.value = text;
+    function fallback() {
+      out.hidden = false; out.focus(); out.select();
+      toast("Não deu para copiar automaticamente. O texto está selecionado: use Ctrl+C ou Cmd+C.", true);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { out.hidden = true; toast(okMsg); }, fallback);
+    } else { fallback(); }
+  }
+
+  var toastTimer;
+  function toast(msg, err) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast" + (err ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.textContent = ""; }, 5000);
+  }
+
+  /* ---------- Eventos ---------- */
+  function bind() {
+    var list = document.getElementById("encontros");
+    function onField(ev) {
+      var el = ev.target, id = el.dataset.id, k = el.dataset.k;
+      if (!id || !k) return;
+      var r = diary.enc[id] || {};
+      if (k === "pct") {
+        var v = el.value === "" ? "" : Math.max(0, Math.min(100, Math.round(Number(el.value))));
+        r.pct = (v === "" || isNaN(v)) ? "" : v;
+      } else {
+        r[k] = el.value;
+      }
+      diary.enc[id] = r;
+      save();
+      if (k === "status" || k === "pct") afterChange(id);
+    }
+    function entry(id) {
+      var r = diary.enc[id] || { items: [] };
+      if (!Array.isArray(r.items)) r.items = [];
+      diary.enc[id] = r;
+      return r;
+    }
+    function addItem(id) {
+      var input = document.getElementById("add-" + id);
+      var txt = input.value.trim();
+      if (!txt) { input.focus(); return; }
+      entry(id).items.push({ texto: txt, feito: false });
+      input.value = "";
+      renderItems(id);
+      afterChange(id);
+      input.focus();
+    }
+    list.addEventListener("input", function (ev) {
+      var el = ev.target;
+      if (el.classList.contains("item-text")) {
+        entry(el.dataset.item).items[Number(el.dataset.i)].texto = el.value;
+        save();
+        refreshCard(el.dataset.item);
+        return;
+      }
+      if (el.dataset.add !== undefined) return;
+      if (el.type !== "radio" && el.type !== "checkbox") onField(ev);
+    });
+    list.addEventListener("change", function (ev) {
+      var el = ev.target;
+      if (el.type === "radio") { onField(ev); return; }
+      if (el.type === "checkbox" && el.dataset.item) {
+        var id = el.dataset.item;
+        entry(id).items[Number(el.dataset.i)].feito = el.checked;
+        el.closest("li").classList.toggle("done", el.checked);
+        var holder = document.getElementById("items-" + id), cnt = holder.querySelector(".items-count");
+        var its = itemsOf(rec(id)), f = its.filter(function (x) { return x.feito; }).length;
+        if (cnt) cnt.textContent = f + " de " + its.length + " feitos";
+        afterChange(id);
+      }
+      if (el.classList.contains("item-text")) {
+        // ao sair do campo, item vazio é removido
+        var id2 = el.dataset.item, r2 = entry(id2);
+        if (!el.value.trim()) { r2.items.splice(Number(el.dataset.i), 1); renderItems(id2); afterChange(id2); }
+        else afterChange(id2);
+      }
+    });
+    list.addEventListener("keydown", function (ev) {
+      var el = ev.target;
+      if (ev.key !== "Enter" || ev.isComposing) return;
+      if (el.dataset.add !== undefined) { ev.preventDefault(); addItem(el.dataset.add); }
+      else if (el.classList.contains("item-text")) { ev.preventDefault(); document.getElementById("add-" + el.dataset.item).focus(); }
+    });
+    list.addEventListener("click", function (ev) {
+      var add = ev.target.closest("[data-add-btn]");
+      if (add) { addItem(add.dataset.addBtn); return; }
+      var rm = ev.target.closest("[data-rm-item]");
+      if (rm) {
+        var id = rm.dataset.rmItem;
+        entry(id).items.splice(Number(rm.dataset.i), 1);
+        renderItems(id);
+        afterChange(id);
+        document.getElementById("add-" + id).focus();
+      }
+    });
+
+    document.querySelector(".viewbar").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-view]");
+      if (b) setView(b.dataset.view);
+    });
+
+    ["aluno", "sistema"].forEach(function (k) {
+      document.getElementById(k).addEventListener("input", function (ev) { diary[k] = ev.target.value; save(); });
+    });
+
+    var repoList = document.getElementById("repo-list");
+    repoList.addEventListener("input", function (ev) {
+      var el = ev.target;
+      if (el.dataset.ri === undefined) return;
+      diary.repos[Number(el.dataset.ri)][el.dataset.rk] = el.value;
+      save();
+    });
+    repoList.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-rm]");
+      if (!b || diary.repos.length < 2) return;
+      diary.repos.splice(Number(b.dataset.rm), 1);
+      save();
+      renderRepos();
+    });
+    document.getElementById("add-repo").addEventListener("click", function () {
+      diary.repos.push({ nome: "", url: "" });
+      save();
+      renderRepos();
+      document.getElementById("repo-nome-" + (diary.repos.length - 1)).focus();
+    });
+
+    document.getElementById("strip").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-go]");
+      if (!b) return;
+      setView(b.dataset.go);
+      var det = document.getElementById("enc-" + b.dataset.go);
+      det.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+
+    document.getElementById("copy-md").addEventListener("click", function () {
+      copyText(toMarkdown(), "Copiado. Salve como DIARIO.md na raiz do repositório principal e faça o commit.");
+    });
+    document.getElementById("copy-json").addEventListener("click", function () {
+      copyText(JSON.stringify(toExport(), null, 2), "JSON copiado.");
+    });
+    // Aberta direto no navegador: download comum. Dentro do visualizador do Claude: capability "downloads" (botões só aparecem se ela responder).
+    var dlMd = document.getElementById("dl-md"), dlJson = document.getElementById("dl-json");
+    var dlApi = null;
+    function setDl(show) { dlMd.hidden = !show; dlJson.hidden = !show; }
+    setDl(!FRAMED);
+    if (FRAMED && window.claude && typeof window.claude.use === "function") {
+      window.claude.use("downloads").then(function (api) { dlApi = api; setDl(!!api); }, function () { setDl(false); });
+    }
+    function saveFile(name, text, type) {
+      if (!dlApi) { if (!FRAMED) download(name, text, type); return; }
+      dlApi.save({ filename: name, data: text }).then(function (r) {
+        toast(r && r.status === "delivered" ? "Arquivo enviado." : "Arquivo " + name + " salvo.");
+      }, function (e) {
+        var c = e && e.code;
+        if (c === "declined") { toast("Download cancelado."); return; }
+        if (c === "rate_limited") { toast("Já tem um download esperando confirmação. Aguarde e tente de novo.", true); return; }
+        toast("Não foi possível baixar aqui. Use os botões de copiar.", true);
+        if (c !== "bad_request" && c !== "too_large") setDl(false);
+      });
+    }
+    dlMd.addEventListener("click", function () { saveFile("DIARIO.md", toMarkdown(), "text/markdown;charset=utf-8"); });
+    dlJson.addEventListener("click", function () { saveFile(fileBase() + ".json", JSON.stringify(toExport(), null, 2), "application/json;charset=utf-8"); });
+
+    document.getElementById("restore-file").addEventListener("change", function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () { document.getElementById("restore-in").value = String(reader.result || ""); toast("Arquivo carregado. Clique em Importar diário."); };
+      reader.onerror = function () { toast("Não consegui ler esse arquivo. Tente colar o conteúdo.", true); };
+      reader.readAsText(f);
+    });
+
+    var tr = document.getElementById("toggle-restore");
+    tr.addEventListener("click", function () {
+      var box = document.getElementById("restore");
+      box.hidden = !box.hidden;
+      tr.setAttribute("aria-expanded", String(!box.hidden));
+      if (!box.hidden) document.getElementById("restore-in").focus();
+    });
+
+    var restoreArmed = false, restoreTimer;
+    var rb = document.getElementById("do-restore");
+    rb.addEventListener("click", function () {
+      var res = parseImport(document.getElementById("restore-in").value);
+      if (res.err) { toast(res.err, true); return; }
+      var current = Object.keys(diary.enc).some(function (k) { return hasData(diary.enc[k]); });
+      if (current && !restoreArmed) {
+        restoreArmed = true;
+        rb.textContent = "Clique de novo para substituir o diário deste navegador";
+        restoreTimer = setTimeout(function () { restoreArmed = false; rb.textContent = "Importar diário"; }, 4000);
+        return;
+      }
+      clearTimeout(restoreTimer); restoreArmed = false; rb.textContent = "Importar diário";
+      diary = res.data;
+      save();
+      fillIdentity(); renderEncontros(); renderStrip(); renderStatus();
+      document.getElementById("restore").hidden = true;
+      tr.setAttribute("aria-expanded", "false");
+      document.getElementById("restore-in").value = "";
+      document.getElementById("restore-file").value = "";
+      toast("Diário importado.");
+    });
+
+    var clearArmed = false, clearTimer;
+    var cb = document.getElementById("clear-all");
+    cb.addEventListener("click", function () {
+      if (!clearArmed) {
+        clearArmed = true;
+        cb.textContent = "Clique de novo para apagar tudo";
+        clearTimer = setTimeout(function () { clearArmed = false; cb.textContent = "Apagar tudo"; }, 3500);
+        return;
+      }
+      clearTimeout(clearTimer); clearArmed = false; cb.textContent = "Apagar tudo";
+      diary = normalize(null);
+      save();
+      fillIdentity(); renderEncontros(); renderStrip(); renderStatus();
+      document.getElementById("md-out").hidden = true;
+      toast("Diário apagado deste navegador.");
+    });
+  }
+
+  /* ---------- Apresentação ---------- */
+  var DIA1 = Math.floor((240 - 20) / 15); // 4h menos 20 min de intervalo
+  var DIA2 = Math.floor(120 / 15);        // 2h
+  function renderDays() {
+    var input = document.getElementById("turma");
+    var n = Math.max(0, Math.floor(Number(input.value) || 0));
+    var d1 = Math.min(n, DIA1), d2 = Math.min(n - d1, DIA2), sobra = n - d1 - d2;
+    document.getElementById("days").innerHTML =
+      '<div class="day"><span class="mono">15/02 · 4h</span><div class="bar"><span style="width:' + (d1 / DIA1 * 100) + '%"></span></div><span class="n">' + d1 + "</span></div>" +
+      '<div class="day"><span class="mono">17/02 · 2h</span><div class="bar"><span style="width:' + (d2 / DIA2 * 100) + '%"></span></div><span class="n">' + d2 + "</span></div>";
+    var msg = document.getElementById("calc-msg");
+    if (sobra > 0) {
+      msg.className = "calc-msg bad";
+      msg.textContent = "Faltam horários para " + sobra + (sobra === 1 ? " aluno" : " alunos") + ". Use parte do encontro de 12/02 ou reduza para 12 minutos por aluno.";
+    } else {
+      msg.className = "calc-msg";
+      msg.textContent = "Cabem até " + (DIA1 + DIA2) + " apresentações de 15 minutos, com 20 minutos de intervalo em 15/02.";
+    }
+    store("tcc-turma", input.value);
+  }
+
+  /* ---------- Início ---------- */
+  fillIdentity();
+  renderStatus();
+  renderStrip();
+  renderEncontros();
+  bind();
+  var savedTurma = store("tcc-turma");
+  if (savedTurma) document.getElementById("turma").value = savedTurma;
+  document.getElementById("turma").addEventListener("input", renderDays);
+  renderDays();
+})();
+</script>
+
+</body>
+</html>
